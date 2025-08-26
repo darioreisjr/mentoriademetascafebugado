@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mentoria Interativa: Metas e Objetivos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Calm Focus (Off-white background, warm gray text, muted teal accents) -->
+    <!-- Application Structure Plan: A multi-section, single-page application with top navigation for quick access. The structure flows from foundational concepts (SMART definition) to a core interactive tool (Goal Planner), then to process visualization (Macro-to-Micro diagram), and finally to practical advice (Monitoring). This thematic structure transforms a linear presentation into an exploratory tool, allowing users to either follow a guided path or jump directly to the section they need, enhancing usability and learning retention. -->
+    <!-- Visualization & Content Choices: 1. SMART Acronym: Goal=Inform, Method=Interactive Accordion (HTML/JS), Interaction=Click to reveal, Justification=More engaging than a static list. 2. Goal Planner: Goal=Compare/Organize, Method=Tabbed interface with dynamic text and a Chart.js horizontal bar chart for a timeline, Interaction=Clicking tabs updates both text details and the chart visualization, Justification=Visually connects the goal's components to its timeline, making the 'Time-based' aspect tangible. 3. Process Breakdown: Goal=Organize, Method=Flowchart diagram built with HTML/CSS, Interaction=Hover effects, Justification=Clearly illustrates the hierarchical breakdown of goals. CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8F7F4;
+            color: #4A4A4A;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 250px;
+            max-height: 300px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 300px;
+                max-height: 350px;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-white/80 backdrop-blur-lg sticky top-0 z-50 shadow-sm">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="text-2xl font-bold text-teal-700">
+                Mentoria de Metas
+            </div>
+            <div class="hidden md:flex space-x-8">
+                <a href="#conceitos" class="text-gray-600 hover:text-teal-600 transition-colors">Conceitos</a>
+                <a href="#planejador" class="text-gray-600 hover:text-teal-600 transition-colors">Planejador</a>
+                <a href="#processo" class="text-gray-600 hover:text-teal-600 transition-colors">Processo</a>
+                <a href="#monitoramento" class="text-gray-600 hover:text-teal-600 transition-colors">Monitoramento</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto px-6 py-12">
+
+        <section id="inicio" class="text-center mb-24">
+            <h1 class="text-4xl md:text-5xl font-bold text-gray-800 mb-4">Transformando Objetivos em Realidade</h1>
+            <p class="text-lg text-gray-600 max-w-3xl mx-auto">Um guia prático e interativo para planejar e alcançar suas metas. Use esta ferramenta para explorar os conceitos, planejar seus projetos e acompanhar seu progresso.</p>
+        </section>
+
+        <section id="conceitos" class="mb-24 scroll-mt-20">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-800">Conceitos Fundamentais</h2>
+                <p class="text-md text-gray-500 mt-2">Entenda a base para um planejamento de sucesso.</p>
+            </div>
+            <div class="grid md:grid-cols-2 gap-8 items-start">
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h3 class="text-2xl font-bold text-teal-700 mb-4">🎯 Objetivo: O Destino Final</h3>
+                    <p class="mb-4">Pense no seu **Objetivo** como o grande "O quê?". É a sua visão de futuro, o seu destino.</p>
+                    <div class="space-y-3">
+                        <div class="bg-teal-50 p-3 rounded">
+                            <p class="font-semibold">Longo Prazo (4-10 anos):</p>
+                            <p class="text-sm text-gray-600">"Tornar-me uma referência técnica em desenvolvimento Back-end."</p>
+                        </div>
+                        <div class="bg-teal-50 p-3 rounded">
+                            <p class="font-semibold">Curto Prazo (1-2 anos):</p>
+                            <p class="text-sm text-gray-600">"Construir um portfólio de projetos sólido para conseguir minha primeira vaga como desenvolvedor Pleno."</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h3 class="text-2xl font-bold text-teal-700 mb-4">🗺️ Metas: O Caminho a Percorrer</h3>
+                    <p class="mb-4">As **Metas** são os passos que você dá para chegar lá. São o "Como?", as missões específicas e mensuráveis que te levam ao seu objetivo.</p>
+                    <div id="smart-accordion" class="space-y-2">
+                        <div class="smart-item border rounded-lg overflow-hidden">
+                            <button data-target="smart-s" class="smart-header w-full text-left p-4 bg-gray-50 hover:bg-gray-100 font-bold flex justify-between items-center">S - Específica (Specific) <span>+</span></button>
+                            <div id="smart-s" class="smart-content hidden p-4 border-t">O que exatamente eu quero alcançar? Seja claro e detalhado.</div>
+                        </div>
+                        <div class="smart-item border rounded-lg overflow-hidden">
+                            <button data-target="smart-m" class="smart-header w-full text-left p-4 bg-gray-50 hover:bg-gray-100 font-bold flex justify-between items-center">M - Mensurável (Measurable) <span>+</span></button>
+                            <div id="smart-m" class="smart-content hidden p-4 border-t">Como vou medir meu progresso e saber que concluí?</div>
+                        </div>
+                        <div class="smart-item border rounded-lg overflow-hidden">
+                            <button data-target="smart-a" class="smart-header w-full text-left p-4 bg-gray-50 hover:bg-gray-100 font-bold flex justify-between items-center">A - Atingível (Attainable) <span>+</span></button>
+                            <div id="smart-a" class="smart-content hidden p-4 border-t">É possível alcançar isso com os recursos e o tempo que tenho?</div>
+                        </div>
+                        <div class="smart-item border rounded-lg overflow-hidden">
+                            <button data-target="smart-r" class="smart-header w-full text-left p-4 bg-gray-50 hover:bg-gray-100 font-bold flex justify-between items-center">R - Relevante (Relevant) <span>+</span></button>
+                            <div id="smart-r" class="smart-content hidden p-4 border-t">Isso me ajuda a chegar no meu objetivo maior? É importante para mim?</div>
+                        </div>
+                        <div class="smart-item border rounded-lg overflow-hidden">
+                            <button data-target="smart-t" class="smart-header w-full text-left p-4 bg-gray-50 hover:bg-gray-100 font-bold flex justify-between items-center">T - Temporal (Time-based) <span>+</span></button>
+                            <div id="smart-t" class="smart-content hidden p-4 border-t">Qual o prazo final para essa meta? Quando começo e quando termino?</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="planejador" class="mb-24 scroll-mt-20">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-800">Planejador de Portfólio Interativo</h2>
+                <p class="text-md text-gray-500 mt-2">Clique em cada meta para ver o detalhamento SMART e o cronograma.</p>
+            </div>
+            
+            <div class="flex flex-wrap justify-center gap-4 mb-8">
+                <button class="goal-tab active:bg-teal-700 bg-teal-600 text-white px-4 py-2 rounded-full" data-goal="frontend">Projetos Front-End</button>
+                <button class="goal-tab bg-white text-teal-600 border border-teal-600 px-4 py-2 rounded-full" data-goal="backend">Projetos Back-End</button>
+                <button class="goal-tab bg-white text-teal-600 border border-teal-600 px-4 py-2 rounded-full" data-goal="fullstack">Aplicação Full Stack</button>
+                <button class="goal-tab bg-white text-teal-600 border border-teal-600 px-4 py-2 rounded-full" data-goal="blog">Blog Pessoal</button>
+            </div>
+
+            <div class="bg-white p-6 md:p-8 rounded-lg shadow-lg">
+                <div class="grid md:grid-cols-2 gap-8 items-center">
+                    <div>
+                        <h3 id="goal-title" class="text-2xl font-bold text-gray-800 mb-4"></h3>
+                        <div id="goal-details" class="space-y-3"></div>
+                    </div>
+                    <div>
+                        <h4 class="text-lg font-semibold text-center mb-4">Cronograma Visual (em semanas)</h4>
+                        <div class="chart-container">
+                            <canvas id="timelineChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="processo" class="mb-24 scroll-mt-20">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-800">Do Macro ao Micro</h2>
+                <p class="text-md text-gray-500 mt-2">Veja como quebrar um grande objetivo em tarefas diárias.</p>
+            </div>
+            <div class="flex flex-col items-center space-y-4">
+                <div class="w-full max-w-md bg-teal-600 text-white p-4 rounded-lg text-center shadow-lg transform hover:scale-105 transition-transform">
+                    <p class="font-bold text-xl">🎯 OBJETIVO</p>
+                    <p class="text-sm">Desenvolver 3 projetos Front-end</p>
+                </div>
+                <div class="text-2xl text-teal-500">↓</div>
+                <div class="w-full max-w-md bg-white p-4 rounded-lg text-center shadow-md transform hover:scale-105 transition-transform">
+                    <p class="font-bold text-xl text-teal-700">📋 PLANO DE AÇÃO</p>
+                    <p class="text-sm">Concluir um projeto a cada 3 semanas</p>
+                </div>
+                <div class="text-2xl text-teal-500">↓</div>
+                <div class="w-full max-w-md bg-white p-4 rounded-lg text-center shadow-md transform hover:scale-105 transition-transform">
+                    <p class="font-bold text-xl text-teal-700">🪜 ETAPAS</p>
+                    <p class="text-sm">Semana 1: Definir escopo e layout</p>
+                </div>
+                <div class="text-2xl text-teal-500">↓</div>
+                <div class="w-full max-w-md bg-white p-4 rounded-lg text-center shadow-md transform hover:scale-105 transition-transform">
+                    <p class="font-bold text-xl text-teal-700">✔️ SUB-TAREFAS</p>
+                    <p class="text-sm">Criar repositório no GitHub</p>
+                </div>
+                <div class="text-2xl text-teal-500">↓</div>
+                <div class="w-full max-w-md bg-teal-50 p-4 rounded-lg text-center shadow-sm transform hover:scale-105 transition-transform">
+                    <p class="font-bold text-xl text-teal-800">👟 BABY STEPS (DIÁRIOS)</p>
+                    <p class="text-sm">"Hoje, vou criar o botão de login."</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="monitoramento" class="scroll-mt-20">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-800">Monitoramento e Melhoria Contínua</h2>
+                <p class="text-md text-gray-500 mt-2">Seu planejamento é um mapa vivo. Revise e adapte.</p>
+            </div>
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h3 class="text-xl font-bold text-teal-700 mb-4">🛠️ Ferramentas para o Sucesso</h3>
+                    <ul class="list-disc list-inside space-y-2">
+                        <li><strong>Tracker de tempo:</strong> Para garantir que as horas dedicadas estão sendo cumpridas.</li>
+                        <li><strong>Diário de progresso (Notion, Trello):</strong> Anote o que aprendeu, as dificuldades e as soluções.</li>
+                        <li><strong>Calendário (Google, iCal):</strong> Marque os prazos e as entregas.</li>
+                        <li><strong>GitHub Profissional:</strong> Commits claros e issues para tarefas documentam sua jornada de aprendizado.</li>
+                    </ul>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h3 class="text-xl font-bold text-teal-700 mb-4">🤔 Perguntas para Reflexão Semanal</h3>
+                    <ul class="list-disc list-inside space-y-2">
+                        <li>O que eu não posso deixar de fazer para manter meu planejamento?</li>
+                        <li>Qual o próximo passo?</li>
+                        <li>O que posso melhorar no meu processo?</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </main>
+    
+    <footer class="bg-gray-800 text-white mt-24">
+        <div class="container mx-auto px-6 py-4 text-center">
+            <p>&copy; 2025 Mentoria de Metas. Todos os direitos reservados.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const goalsData = {
+                frontend: {
+                    title: 'Meta 1: Projetos Front-End',
+                    details: [
+                        { label: 'S', text: 'Desenvolver 3 projetos front-end completos e responsivos.' },
+                        { label: 'M', text: 'Concluir um projeto a cada 3 semanas.' },
+                        { label: 'A', text: 'Dedicar 2 horas por dia, 5 dias por semana.' },
+                        { label: 'R', text: 'Essencial para demonstrar habilidades de UI/UX.' },
+                        { label: 'T', text: 'Prazo total de 2 meses (aprox. 9 semanas).' }
+                    ],
+                    timeline: [
+                        { label: 'Projeto 1', start: 0, end: 3 },
+                        { label: 'Projeto 2', start: 3, end: 6 },
+                        { label: 'Projeto 3', start: 6, end: 9 }
+                    ]
+                },
+                backend: {
+                    title: 'Meta 2: Projetos Back-End',
+                    details: [
+                        { label: 'S', text: 'Implementar 2 projetos back-end com banco de dados e APIs.' },
+                        { label: 'M', text: 'Finalizar um projeto a cada 3 semanas, com 2 semanas para revisão.' },
+                        { label: 'A', text: 'Utilizar as mesmas 2 horas diárias.' },
+                        { label: 'R', text: 'Crucial para provar conhecimento em lógica de servidor.' },
+                        { label: 'T', text: 'Prazo total de 2 meses (aprox. 8 semanas).' }
+                    ],
+                    timeline: [
+                        { label: 'Projeto 1', start: 0, end: 3 },
+                        { label: 'Projeto 2', start: 3, end: 6 },
+                        { label: 'Revisão', start: 6, end: 8 }
+                    ]
+                },
+                fullstack: {
+                    title: 'Meta 3: Aplicação Full Stack',
+                    details: [
+                        { label: 'S', text: 'Desenvolver 1 aplicação full stack funcional.' },
+                        { label: 'M', text: 'Estabelecer entregas semanais para cada funcionalidade.' },
+                        { label: 'A', text: 'Dedicar 3 horas por dia, 5 dias por semana.' },
+                        { label: 'R', text: 'Demonstra a capacidade de integrar as duas pontas.' },
+                        { label: 'T', text: 'Prazo total de 2 meses (aprox. 9 semanas).' }
+                    ],
+                    timeline: [
+                        { label: 'Planejamento e Back-end', start: 0, end: 4 },
+                        { label: 'Front-end e Integração', start: 4, end: 8 },
+                        { label: 'Testes e Deploy', start: 8, end: 9 }
+                    ]
+                },
+                blog: {
+                    title: 'Meta 4: Blog Pessoal',
+                    details: [
+                        { label: 'S', text: 'Escrever e publicar posts semanais sobre o desenvolvimento dos projetos.' },
+                        { label: 'M', text: '1 post por semana.' },
+                        { label: 'A', text: 'Reservar 4 horas durante o fim de semana.' },
+                        { label: 'R', text: 'Ajuda a fixar o conhecimento e melhora a comunicação.' },
+                        { label: 'T', text: 'Manter as postagens até a conclusão dos projetos.' }
+                    ],
+                    timeline: [
+                        { label: 'Post Semanal', start: 0, end: 12 }
+                    ]
+                }
+            };
+
+            const goalTitleEl = document.getElementById('goal-title');
+            const goalDetailsEl = document.getElementById('goal-details');
+            const goalTabs = document.querySelectorAll('.goal-tab');
+            const ctx = document.getElementById('timelineChart').getContext('2d');
+            let timelineChart;
+
+            function createChart(data) {
+                if (timelineChart) {
+                    timelineChart.destroy();
+                }
+
+                const datasets = data.timeline.map((item, index) => ({
+                    label: item.label,
+                    data: [{ x: [item.start, item.end], y: item.label }],
+                    backgroundColor: `rgba(20, 184, 166, ${0.6 + (index * 0.1)})`,
+                    borderColor: `rgba(13, 148, 136, 1)`,
+                    borderWidth: 1,
+                    barPercentage: 0.5,
+                    categoryPercentage: 0.7
+                }));
+
+                timelineChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: data.timeline.map(item => item.label),
+                        datasets: datasets
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            x: {
+                                min: 0,
+                                max: 12,
+                                title: {
+                                    display: true,
+                                    text: 'Semanas'
+                                }
+                            },
+                            y: {
+                                display: false
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                display: true,
+                                position: 'bottom'
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        const item = context.raw.x;
+                                        return `${context.dataset.label}: Semanas ${item[0]} a ${item[1]}`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            function updateGoalContent(goalKey) {
+                const goal = goalsData[goalKey];
+                goalTitleEl.textContent = goal.title;
+                goalDetailsEl.innerHTML = goal.details.map(item => `
+                    <div class="flex items-start">
+                        <div class="flex-shrink-0 w-8 h-8 bg-teal-100 text-teal-700 font-bold rounded-full flex items-center justify-center mr-3">${item.label}</div>
+                        <p class="flex-1">${item.text}</p>
+                    </div>
+                `).join('');
+                createChart(goal);
+            }
+
+            goalTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    goalTabs.forEach(t => {
+                        t.classList.remove('bg-teal-600', 'text-white', 'active:bg-teal-700');
+                        t.classList.add('bg-white', 'text-teal-600', 'border', 'border-teal-600');
+                    });
+                    tab.classList.add('bg-teal-600', 'text-white', 'active:bg-teal-700');
+                    tab.classList.remove('bg-white', 'text-teal-600', 'border', 'border-teal-600');
+                    updateGoalContent(tab.dataset.goal);
+                });
+            });
+
+            updateGoalContent('frontend');
+
+            const accordionHeaders = document.querySelectorAll('.smart-header');
+            accordionHeaders.forEach(header => {
+                header.addEventListener('click', () => {
+                    const content = document.getElementById(header.dataset.target);
+                    const icon = header.querySelector('span');
+                    const isOpen = !content.classList.contains('hidden');
+
+                    if (isOpen) {
+                        content.classList.add('hidden');
+                        icon.textContent = '+';
+                    } else {
+                        content.classList.remove('hidden');
+                        icon.textContent = '-';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
